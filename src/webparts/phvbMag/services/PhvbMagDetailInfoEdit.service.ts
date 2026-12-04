@@ -45,7 +45,12 @@ export class PhvbDetailInfoEditService {
         IsSendMailNotify: input.isSendMailNotify,
         TomTatNoiDung: input.summary.trim(),
         GhiChuChoThamDinh: input.ghiChuThamDinh.trim(),
-        LienHe: input.lienHe.trim()
+        LienHe: input.lienHe.trim(),
+        // Điều chỉnh: đổi thư mục thì phải đổi luôn IDFolderOld, nếu không bước archive Expired
+        // sẽ chạy trên thư mục cũ trong khi file mới ban hành vào thư mục khác.
+        ...((release.LoaiYeuCau || '').trim() === 'Điều chỉnh' && input.idFolderOld
+          ? { IDFolderOld: input.idFolderOld }
+          : {})
       }
     });
 

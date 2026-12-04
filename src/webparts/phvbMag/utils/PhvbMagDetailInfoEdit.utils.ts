@@ -16,6 +16,11 @@ export interface IRequestInfoFieldsInput {
   summary: string;
   ghiChuThamDinh: string;
   lienHe: string;
+  /**
+   * Chỉ dùng cho yêu cầu Điều chỉnh: ID thư mục văn bản cũ (archive vào Expired khi ban hành).
+   * Với Điều chỉnh, `folderLuuTru` là thư mục CHA và `tenVanBan` là tên thư mục văn bản cũ.
+   */
+  idFolderOld?: number;
 }
 
 export function canEditRequestInfoFields(
@@ -42,12 +47,16 @@ export function buildRequestInfoFieldsFromRelease(release: IVanBanItem): IReques
     isSendMailNotify: release.IsSendMailNotify === true,
     summary: release.TomTatNoiDung || '',
     ghiChuThamDinh: release.GhiChuChoThamDinh || '',
-    lienHe: release.LienHe || ''
+    lienHe: release.LienHe || '',
+    idFolderOld: release.IDFolderOld || undefined
   };
 }
 
+/** Field có nhãn log; `idFolderOld` đi kèm `folderLuuTru` nên không log riêng. */
+type RequestInfoLoggedField = Exclude<keyof IRequestInfoFieldsInput, 'idFolderOld'>;
+
 /** Nhãn hiển thị đúng như UI (`PhvbMagDetailInfoTab.tsx`, dạng sentence case cho log). */
-const REQUEST_INFO_FIELD_LABELS: Record<keyof IRequestInfoFieldsInput, string> = {
+const REQUEST_INFO_FIELD_LABELS: Record<RequestInfoLoggedField, string> = {
   tenVanBan: 'Tên văn bản',
   tenVanBanEng: 'Tên văn bản (tiếng Anh)',
   folderLuuTru: 'Thư mục',
@@ -64,7 +73,7 @@ export function buildRequestInfoChangedFieldLabels(
   before: IRequestInfoFieldsInput,
   after: IRequestInfoFieldsInput
 ): string[] {
-  return (Object.keys(REQUEST_INFO_FIELD_LABELS) as Array<keyof IRequestInfoFieldsInput>)
+  return (Object.keys(REQUEST_INFO_FIELD_LABELS) as RequestInfoLoggedField[])
     .filter(field => before[field] !== after[field])
     .map(field => REQUEST_INFO_FIELD_LABELS[field]);
 }

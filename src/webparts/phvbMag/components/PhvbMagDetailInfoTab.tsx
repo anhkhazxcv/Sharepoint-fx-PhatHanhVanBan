@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ISSUANCE_LIBRARY_TITLE } from '../config/PhvbMag.configuration';
 import type { IPhvbSiteContext, ISelectedBanHanhFolder, IVanBanItem } from '../models/PhvbMag.models';
 import { formatDateOnlyVi } from '../utils/PhvbMagDateTime.utils';
-import { getStoragePathAfterLibrary } from '../utils/PhvbMagBanHanh.tree';
+import { getParentStoragePathAfterLibrary, getStoragePathAfterLibrary } from '../utils/PhvbMagBanHanh.tree';
 import {
   buildRequestInfoFieldsFromRelease,
   type IRequestInfoFieldsInput
@@ -49,6 +49,7 @@ export function PhvbMagDetailInfoTab(props: IPhvbMagDetailInfoTabProps): React.R
   const noteText = release.GhiChuChoThamDinh?.trim();
   const requestType = release.LoaiYeuCau as RequestTypeValue;
   const formRules = getRequestTypeFormRules(requestType);
+  const isAdjustRequest = requestType === 'Điều chỉnh';
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [draft, setDraft] = useState<IRequestInfoFieldsInput>(() => buildRequestInfoFieldsFromRelease(release));
@@ -68,6 +69,21 @@ export function PhvbMagDetailInfoTab(props: IPhvbMagDetailInfoTabProps): React.R
   };
 
   const handleFolderConfirm = (folder: ISelectedBanHanhFolder): void => {
+    if (isAdjustRequest) {
+      // Giống PhvbMagCreateModal: Điều chỉnh chọn thư mục văn bản cũ → lưu thư mục CHA,
+      // tên văn bản = tên thư mục cũ, IDFolderOld = ID thư mục cũ. Khi ban hành, đích
+      // `${ThuMucBanHanh}/${Tenvanban}` trùng lại thư mục cũ thay vì lồng thêm một cấp.
+      const parentStoragePath = getParentStoragePathAfterLibrary(folder.serverRelativePath, ISSUANCE_LIBRARY_TITLE);
+      setDraft(previous => ({
+        ...previous,
+        folderLuuTru: parentStoragePath,
+        tenVanBan: folder.name.toLocaleUpperCase('vi-VN'),
+        idFolderOld: folder.id
+      }));
+      setShowFolderPicker(false);
+      return;
+    }
+
     const storagePath = folder.storagePath || getStoragePathAfterLibrary(folder.serverRelativePath, ISSUANCE_LIBRARY_TITLE);
     setDraft(previous => ({ ...previous, folderLuuTru: storagePath }));
     setShowFolderPicker(false);
@@ -141,6 +157,9 @@ export function PhvbMagDetailInfoTab(props: IPhvbMagDetailInfoTabProps): React.R
               value={draft.tenVanBan}
               onChange={event => setDraft(previous => ({ ...previous, tenVanBan: event.target.value }))}
               className={styles.formInput}
+              readOnly={isAdjustRequest}
+              disabled={isAdjustRequest}
+              placeholder={isAdjustRequest ? 'Chọn thư mục ban hành để tự điền...' : undefined}
             />
           </div>
         ) : (
