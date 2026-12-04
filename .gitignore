@@ -35,3 +35,10 @@ obj
 
 # Local Excel exports of test cases (CSV is versioned)
 docs/test-cases/*.xlsx
+
+# SharePoint admin scripts: certificates/private keys and generated reports must never be committed
+*.pfx
+*.cer
+*.pem
+scriptSharePoint/reports/
+scriptSharePoint/backups/

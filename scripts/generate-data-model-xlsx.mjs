@@ -3,11 +3,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
 import XLSX from 'xlsx';
+import { inferSpType } from './data-model-shared.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const manifestPath = path.join(__dirname, 'phvb-data-model.manifest.json');
-const outputPath = path.join(rootDir, 'docs', 'PHVB_DataModel_Lists_Fields.xlsx');
+// Tài liệu dự án nằm ở thư mục docs/ cạnh repo (workspace root), không nằm trong repo.
+const outputPath = path.resolve(rootDir, '..', 'docs', 'PHVB_DataModel_Lists_Fields.xlsx');
 
 function resolveGitRef() {
   try {
@@ -17,57 +19,6 @@ function resolveGitRef() {
   } catch {
     return '(unknown)';
   }
-}
-
-function inferSpType(field) {
-  const name = field.internalName;
-  const tsType = field.tsType || 'string';
-
-  if (name === 'Id' && tsType === 'number') {
-    return { spType: 'Counter', confidence: 'High', note: '' };
-  }
-
-  if (['Created', 'Modified', 'TimeLastModified'].includes(name) ||
-    /^Ngay/i.test(name) || /^Date_/i.test(name) || /^HieuLuc/i.test(name)) {
-    return { spType: 'DateTime', confidence: 'High', note: name === 'Modified' || name === 'Created' ? 'Built-in' : '' };
-  }
-
-  if (tsType === 'boolean' || /^Is[A-Z]/.test(name)) {
-    return { spType: 'Yes/No', confidence: 'High', note: '' };
-  }
-
-  if (tsType === 'number' || ['IDFolderOld', 'LibraryItemId', 'IdThuMuc', 'ItemId', 'ThuTu', 'FSObjType'].includes(name)) {
-    return { spType: 'Number', confidence: 'High', note: name === 'FSObjType' ? '0=file, 1=folder' : '' };
-  }
-
-  if (['FileRef', 'FileDirRef', 'FileLeafRef', 'UniqueId', 'Name', 'ServerRelativeUrl', 'EffectiveBasePermissions'].includes(name)) {
-    return { spType: 'Built-in (Document Library)', confidence: 'High', note: '' };
-  }
-
-  if (['StatusApproved', 'LoaiYeuCau', 'TrangThai_ThucHien', 'LoaiLienKet'].includes(name)) {
-    return { spType: 'Choice', confidence: 'Medium', note: 'Verify Choice vs Text trên site' };
-  }
-
-  if (['PheDuyet', 'NguoiGopY', 'ThamDinh'].includes(name)) {
-    return { spType: 'Text (Multi-line)', confidence: 'Medium', note: 'Danh sách participant dạng text' };
-  }
-
-  if (/^TomTat/i.test(name) || name === 'NoiDung' || /^GhiChu/i.test(name) ||
-    name === 'BodyEmail' || name === 'RequestPayload' || name === 'RequestFields' ||
-    name === 'ErrorMessage' || name === 'Notes' || name === 'Value') {
-    const note = name === 'BodyEmail' ? 'Có thể Enhanced rich text trên site' : '';
-    return { spType: 'Note (Multiline)', confidence: 'Medium', note };
-  }
-
-  if (name === 'Label') {
-    return { spType: 'Text (Single line)', confidence: 'Medium', note: 'Key cấu hình' };
-  }
-
-  if (name === 'Title' && field.listTitle === 'PHVB_Role') {
-    return { spType: 'Choice', confidence: 'Medium', note: 'dc | admin | superAdmin' };
-  }
-
-  return { spType: 'Text (Single line)', confidence: 'High', note: '' };
 }
 
 function sheetFromRows(rows) {
@@ -159,7 +110,7 @@ function main() {
     { 'Thuộc tính': 'Git ref', 'Giá trị': gitRef },
     { 'Thuộc tính': 'Số list/library', 'Giá trị': String(manifest.lists.length) },
     { 'Thuộc tính': 'Số field', 'Giá trị': String(manifest.fields.length) },
-    { 'Thuộc tính': 'Hướng dẫn BA', 'Giá trị': 'Điền DisplayName, SP Type (xác nhận site), Required; đối chiếu luồng tại docs/PhvbMag_Luong_TrangThai.md' },
+    { 'Thuộc tính': 'Hướng dẫn BA', 'Giá trị': 'Điền DisplayName, SP Type (xác nhận site), Required; đối chiếu luồng tại docs/BRD_PHVB.md (mục 5) và docs/CSDL_PHVB.md' },
     { 'Thuộc tính': 'Tái sinh', 'Giá trị': 'npm run export:data-model' }
   ];
 

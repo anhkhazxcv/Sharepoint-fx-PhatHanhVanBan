@@ -33,7 +33,7 @@ Every review runs all four analysis steps. Do not skip dead code / tech debt.
 
 - **Do not invent rules** — Compare against existing code and documented facts only.
 - **Primary sources (PHVB):**
-  - [`docs/PhvbMag_Luong_TrangThai.md`](../../../docs/PhvbMag_Luong_TrangThai.md) — status flow overview
+  - [`../docs/BRD_PHVB.md`](../../../../docs/BRD_PHVB.md) — status flow (section 5), permissions, mail types
   - [`PhvbMag.configuration.ts`](../../../src/webparts/phvbMag/config/PhvbMag.configuration.ts) — `REQUEST_STATUS`, roles, mail types
   - Workflow services (`PhvbMagWorkflowAction.service.ts`, `PhvbMagBanHanh.service.ts`, `PhvbMagIssuancePublish.service.ts`)
   - Role/permission utils (`PhvbMagRole.utils.ts`, `PhvbMagWorkflowPermission.utils.ts`)

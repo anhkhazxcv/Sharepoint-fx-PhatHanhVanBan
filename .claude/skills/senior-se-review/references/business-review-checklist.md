@@ -5,7 +5,7 @@ Verify against **existing code and docs** — do not invent rules.
 ## Workflow and status
 
 - [ ] Status transitions match `REQUEST_STATUS` in `PhvbMag.configuration.ts`
-- [ ] Happy path aligns with `docs/PhvbMag_Luong_TrangThai.md` (Bản nháp → … → Ban hành)
+- [ ] Happy path aligns with `../docs/BRD_PHVB.md` section 5 (Bản nháp → … → Ban hành)
 - [ ] Exception paths: Từ chối ends flow; Trả về Admin moves to Đã cấp số
 - [ ] 「Yêu cầu chỉnh sửa」 treated correctly: history-only vs `StatusApproved` update (check `PhvbMagWorkflowAction.service.ts`)
 - [ ] Skipping góp ý when no participants is handled consistently

@@ -14,7 +14,7 @@
     "build:prod": "gulp clean && node scripts/use-env.js prod && gulp bundle --ship && gulp package-solution --ship",
     "clean": "gulp clean",
     "test": "gulp test",
-    "export:data-model": "node scripts/generate-data-model-xlsx.mjs"
+    "export:data-model": "node scripts/generate-data-model-xlsx.mjs && node scripts/generate-data-model-docs.mjs"
   },
   "dependencies": {
     "@fluentui/react": "^8.106.4",

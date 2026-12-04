@@ -1,73 +1,30 @@
-# phvb
+# phvb — Phát hành văn bản nội bộ (PHVB)
 
-## Summary
+SPFx 1.20 web part `PhvbMagWebPart`: quản lý vòng đời văn bản nội bộ (soạn thảo → góp ý → thẩm định → phê duyệt → cấp số → ban hành) trên SharePoint Online và Teams. Dùng React 17, Fluent UI v8, TypeScript 4.7, Node 18.
 
-Short summary on functionality and used technologies.
+## Tài liệu
 
-[picture of the solution in action, if possible]
+Tài liệu dự án nằm ở thư mục [`../docs/`](../docs/README.md), cạnh repo, không nằm trong repo:
 
-## Used SharePoint Framework Version
+| Tài liệu | Nội dung |
+| --- | --- |
+| [BRD_PHVB.md](../docs/BRD_PHVB.md) | Yêu cầu nghiệp vụ, luồng trạng thái, ma trận quyền, email |
+| [SAD_PHVB.md](../docs/SAD_PHVB.md) | Kiến trúc, luồng xử lý, bảo mật, triển khai, nợ kỹ thuật |
+| [CSDL_PHVB.md](../docs/CSDL_PHVB.md) | Thiết kế dữ liệu: ERD, list/field, index, cấu hình, enum |
+| [data-model/](../docs/data-model/README.md) | Field theo từng list (sinh tự động) |
 
-![version](https://img.shields.io/badge/version-1.20.0-green.svg)
+Script quản trị schema site: [`../scriptSharePoint/`](../scriptSharePoint/README.md).
 
-## Applies to
+Quy ước code, lệnh build và giới hạn SharePoint dành cho người phát triển: [CLAUDE.md](CLAUDE.md).
 
-- [SharePoint Framework](https://aka.ms/spfx)
-- [Microsoft 365 tenant](https://docs.microsoft.com/en-us/sharepoint/dev/spfx/set-up-your-developer-tenant)
+## Lệnh thường dùng
 
-> Get your own free development tenant by subscribing to [Microsoft 365 developer program](http://aka.ms/o365devprogram)
+```bash
+npm install
+npm run serve              # workbench local
+npm run build:uat          # gói sharepoint/solution/phvb-uat.sppkg
+npm run build:prod         # gói sharepoint/solution/phvb-prod.sppkg
+npm run export:data-model  # sinh lại ../docs/data-model và file xlsx từ scripts/phvb-data-model.manifest.json
+```
 
-## Prerequisites
-
-> Any special pre-requisites?
-
-## Solution
-
-| Solution    | Author(s)                                               |
-| ----------- | ------------------------------------------------------- |
-| folder name | Author details (name, company, twitter alias with link) |
-
-## Version history
-
-| Version | Date             | Comments        |
-| ------- | ---------------- | --------------- |
-| 1.1     | March 10, 2021   | Update comment  |
-| 1.0     | January 29, 2021 | Initial release |
-
-## Disclaimer
-
-**THIS CODE IS PROVIDED _AS IS_ WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF FITNESS FOR A PARTICULAR PURPOSE, MERCHANTABILITY, OR NON-INFRINGEMENT.**
-
----
-
-## Minimal Path to Awesome
-
-- Clone this repository
-- Ensure that you are at the solution folder
-- in the command-line run:
-  - **npm install**
-  - **gulp serve**
-
-> Include any additional steps as needed.
-
-## Features
-
-Description of the extension that expands upon high-level summary above.
-
-This extension illustrates the following concepts:
-
-- topic 1
-- topic 2
-- topic 3
-
-> Notice that better pictures and documentation will increase the sample usage and the value you are providing for others. Thanks for your submissions advance.
-
-> Share your web part with others through Microsoft 365 Patterns and Practices program to get visibility and exposure. More details on the community, open-source projects and other activities from http://aka.ms/m365pnp.
-
-## References
-
-- [Getting started with SharePoint Framework](https://docs.microsoft.com/en-us/sharepoint/dev/spfx/set-up-your-developer-tenant)
-- [Building for Microsoft teams](https://docs.microsoft.com/en-us/sharepoint/dev/spfx/build-for-teams-overview)
-- [Use Microsoft Graph in your solution](https://docs.microsoft.com/en-us/sharepoint/dev/spfx/web-parts/get-started/using-microsoft-graph-apis)
-- [Publish SharePoint Framework applications to the Marketplace](https://docs.microsoft.com/en-us/sharepoint/dev/spfx/publish-to-marketplace-overview)
-- [Microsoft 365 Patterns and Practices](https://aka.ms/m365pnp) - Guidance, tooling, samples and open-source controls for your Microsoft 365 development
+Lệnh build UAT/PROD ghi đè một số file cấu hình đang được git theo dõi. Chi tiết xem [CLAUDE.md](CLAUDE.md).
